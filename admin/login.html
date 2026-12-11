@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/assests/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/assests/logo.png">
+  <link rel="apple-touch-icon" href="/assests/logo.png">
+  <title>Admin Login · Presevi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="login-page">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand">
+        <img class="mark-logo" src="/assests/logo.png" alt="Presevi">
+        <div>
+          <strong>PRESEVI</strong>
+          <div class="muted" style="font-size:.82rem">Industries Pvt. Ltd.</div>
+        </div>
+      </div>
+      <h1>Sign in</h1>
+      <p>Manage products, media, PDFs and enquiry inbox.</p>
+      <div class="alert err" id="loginError"></div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required value="admin">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-block" type="submit" id="loginBtn">Sign in</button>
+    </form>
+  </div>
+  <script src="/admin/js/api.js"></script>
+  <script>
+    (async function () {
+      if (PreseviAdmin.getToken()) {
+        try {
+          await PreseviAdmin.api('/api/auth/me');
+          location.href = '/admin/';
+          return;
+        } catch (e) {}
+      }
+
+      const form = document.getElementById('loginForm');
+      const err = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        err.classList.remove('show');
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+        try {
+          const data = await PreseviAdmin.api('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: form.username.value.trim(),
+              password: form.password.value
+            })
+          });
+          PreseviAdmin.setToken(data.token);
+          location.href = '/admin/';
+        } catch (ex) {
+          err.textContent = ex.message || 'Login failed';
+          err.classList.add('show');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign in';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

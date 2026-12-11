@@ -1,0 +1,22 @@
+{
+  "enquiries": [
+    {
+      "id": "4b396227-7aed-4631-8986-89ecb609e677",
+      "type": "contact",
+      "name": "Test User",
+      "email": "test@presevi.in",
+      "phone": "+91 9000000000",
+      "company": "Presevi QA",
+      "model": "",
+      "message": "This is a single test enquiry for the admin dashboard.",
+      "productId": "",
+      "productName": "",
+      "products": [],
+      "source": "admin-test",
+      "status": "new",
+      "notes": "",
+      "createdAt": "2026-12-01T06:35:56.247Z",
+      "updatedAt": "2026-12-01T06:35:56.247Z"
+    }
+  ]
+}

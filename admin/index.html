@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/assests/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/assests/logo.png">
+  <link rel="apple-touch-icon" href="/assests/logo.png">
+  <title>Admin Panel · Presevi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=row1">
+</head>
+<body>
+  <div class="app" id="app" style="display:none">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand">
+        <img class="mark-logo" src="/assests/logo.png" alt="Presevi">
+        <div>
+          <strong>PRESEVI</strong>
+          <span>Industries Pvt. Ltd.</span>
+        </div>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <nav class="nav">
+        <a href="/admin/" data-view="dashboard" class="active"><i class="ri-dashboard-3-line"></i> Overview</a>
+        <a href="/admin/products" data-view="products"><i class="ri-box-3-line"></i> Products</a>
+        <a href="/admin/enquiries" data-view="enquiries"><i class="ri-mail-send-line"></i> Enquiries</a>
+        <a href="/admin/reports" data-view="reports"><i class="ri-bar-chart-box-line"></i> Reports</a>
+      </nav>
+      <div class="side-foot">
+        Signed in as admin<br>
+        <button class="btn btn-sm btn-ghost" style="margin-top:10px" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="mobile-bar">
+        <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+          <i class="ri-menu-line"></i>
+        </button>
+        <div class="mobile-bar-brand">
+          <img src="/assests/logo.png" alt="">
+          <span>PRESEVI Admin</span>
+        </div>
+      </div>
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <div class="dash-hero">
+          <div class="dash-hero-main">
+            <img class="dash-hero-logo" src="/assests/logo.png" alt="">
+            <div>
+              <p class="dash-kicker">Control centre</p>
+              <h1>Good day, Admin</h1>
+              <p class="dash-sub">Catalogue health, new leads, and sector coverage — at a glance.</p>
+            </div>
+          </div>
+          <div class="dash-hero-actions">
+            <div class="dash-hero-date" id="dashHeroDate"></div>
+            <button class="btn dash-refresh" id="refreshOverview" type="button">
+              <i class="ri-refresh-line"></i> Refresh
+            </button>
+          </div>
+        </div>
+        <div class="dash-stats" id="statCards"></div>
+        <div class="dash-grid">
+          <div class="dash-panel">
+            <div class="dash-panel-head">
+              <h2>Recent enquiries</h2>
+              <a href="/admin/enquiries" data-view="enquiries" class="dash-link">View all</a>
+            </div>
+            <div id="recentEnquiries"></div>
+          </div>
+          <div class="dash-panel">
+            <div class="dash-panel-head">
+              <h2>Categories</h2>
+            </div>
+            <div id="categoryBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="view-products" class="view" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Products</h1>
+            <p>Control name, images, features, description, models and PDF</p>
+          </div>
+          <div class="top-actions">
+            <button class="btn" id="addProductBtn"><i class="ri-add-line"></i> New product</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="productSearch" placeholder="Search products, models, features...">
+          <select id="productCategoryFilter">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div class="panel-body" style="padding:0;overflow:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Images</th>
+                  <th>PDF</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENQUIRIES -->
+      <section id="view-enquiries" class="view" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Enquiries</h1>
+            <p>All website contact, product and cart enquiries</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="enquirySearch" placeholder="Search name, email, product...">
+          <select id="enquiryStatusFilter">
+            <option value="">All statuses</option>
+            <option value="new">New</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select id="enquiryTypeFilter">
+            <option value="">All types</option>
+            <option value="general">General</option>
+            <option value="product">Product</option>
+            <option value="cart">Cart</option>
+            <option value="contact">Contact</option>
+            <option value="newsletter">Newsletter</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div class="panel-body" style="padding:0;overflow:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Contact</th>
+                  <th>Type</th>
+                  <th>Products</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enquiriesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="view" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Reports</h1>
+            <p>Trends and enquiry performance</p>
+          </div>
+        </div>
+        <div class="cards" id="reportCards"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Enquiry trend (14 days)</h2></div>
+            <div class="panel-body" id="trendBars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Most enquired products</h2></div>
+            <div class="panel-body" id="topProducts"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product modal -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="productModalTitle">Edit product</h3>
+        <button class="btn btn-sm btn-ghost" type="button" data-close="productModal">Close</button>
+      </div>
+      <form id="productForm">
+        <div class="modal-body">
+          <input type="hidden" id="pf_id">
+          <div class="form-grid">
+            <div class="field">
+              <label>Name *</label>
+              <input name="name" id="pf_name" required>
+            </div>
+            <div class="field">
+              <label>Category label</label>
+              <input name="category" id="pf_category" placeholder="HVAC">
+            </div>
+            <div class="field full">
+              <label>Sector categories (comma separated)</label>
+              <input name="categories" id="pf_categories" placeholder="hvac, energy, hospitality">
+            </div>
+            <div class="field">
+              <label>Family</label>
+              <input name="family" id="pf_family" placeholder="precision-timer">
+            </div>
+            <div class="field">
+              <label>Fig / reference</label>
+              <input name="fig" id="pf_fig" placeholder="Fig 1.1">
+            </div>
+            <div class="field full">
+              <label>Description / about</label>
+              <textarea name="about" id="pf_about" rows="3"></textarea>
+            </div>
+            <div class="field full">
+              <label>Features (one per line)</label>
+              <textarea name="features" id="pf_features" rows="5" placeholder="Feature one&#10;Feature two"></textarea>
+            </div>
+            <div class="full field-row">
+              <div class="field">
+                <label>Models (comma separated)</label>
+                <input name="models" id="pf_models" placeholder="PS-OT-X-20, PS-OT-X-30">
+              </div>
+              <div class="field">
+                <label>Sort order</label>
+                <input type="number" name="sortOrder" id="pf_sortOrder" value="0">
+              </div>
+            </div>
+            <input type="hidden" name="image" id="pf_image">
+            <div class="field full">
+              <label>Gallery images</label>
+              <textarea name="images" id="pf_images" hidden></textarea>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input type="file" id="pf_imageFile" accept="image/*" multiple>
+                <button type="button" class="btn btn-sm btn-ghost" id="uploadImagesBtn">Upload images</button>
+              </div>
+              <p class="muted" style="margin:8px 0 0;font-size:.8rem">Upload replaces the main image and publishes to the website after save.</p>
+              <div class="image-list" id="pf_imagePreview" style="margin-top:10px"></div>
+            </div>
+            <div class="field full">
+              <label>PDF path / URL</label>
+              <input name="pdf" id="pf_pdf">
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input type="file" id="pf_pdfFile" accept="application/pdf,.pdf">
+                <button type="button" class="btn btn-sm btn-ghost" id="uploadPdfBtn">Upload PDF</button>
+                <a id="pf_pdfLink" class="btn btn-sm btn-ghost" href="#" target="_blank" style="display:none">Open PDF</a>
+              </div>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select name="active" id="pf_active">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="productModal">Cancel</button>
+          <button type="submit" class="btn" id="saveProductBtn">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Enquiry modal -->
+  <div class="modal-backdrop" id="enquiryModal">
+    <div class="modal" style="width:min(720px,100%)">
+      <div class="modal-head">
+        <h3>Enquiry detail</h3>
+        <button class="btn btn-sm btn-ghost" type="button" data-close="enquiryModal">Close</button>
+      </div>
+      <div class="modal-body stack" id="enquiryDetail"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="markReviewedBtn">Mark reviewed</button>
+        <button type="button" class="btn" id="markClosedBtn">Mark closed</button>
+        <button type="button" class="btn btn-danger" id="deleteEnquiryBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/api.js?v=row1"></script>
+  <script src="/admin/js/app.js?v=row1"></script>
+</body>
+</html>
