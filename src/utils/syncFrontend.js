@@ -94,6 +94,33 @@ window.getProductCategories = function (product) {
 };
 `;
 
+// Runs after the bundled catalogue above: swaps in the last live catalogue seen
+// from the backend, then refreshes it in the background for the next page view.
+const LIVE_LOADER = `
+window.PRESEVI_API_BASE = window.PRESEVI_API_BASE ||
+    (/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname) ? '' : __API_BASE__);
+
+(function () {
+    var KEY = 'presevi_products_live';
+    try {
+        var cached = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (cached && cached.productMap && Object.keys(cached.productMap).length) {
+            window.PRESEVI_PRODUCTS = cached.productMap;
+            window.PRESEVI_PRODUCT_ALIASES = cached.aliases || window.PRESEVI_PRODUCT_ALIASES;
+        }
+    } catch (e) {}
+    if (!window.fetch || window.__preseviLiveFetch) return;
+    window.__preseviLiveFetch = true;
+    fetch(window.PRESEVI_API_BASE + '/api/public/products')
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+            if (!res || !res.success || !res.productMap) return;
+            localStorage.setItem(KEY, JSON.stringify({ productMap: res.productMap, aliases: res.aliases || {} }));
+        })
+        .catch(function () {});
+})();
+`;
+
 function toPublicPath(value) {
   const v = String(value || '').trim();
   if (!v) return '';
@@ -144,6 +171,7 @@ function bustProductsDataCache(version) {
 }
 
 function syncFrontendProducts() {
+  if (!fs.existsSync(config.frontendAssetsDir)) return null;
   const data = getProducts();
   const products = Array.isArray(data.products) ? data.products.slice() : [];
   products.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || String(a.name || '').localeCompare(String(b.name || '')));
@@ -165,9 +193,10 @@ window.PRESEVI_PRODUCTS = ${JSON.stringify(map, null, 4)};
 `;
 
   const helpers = HELPERS.replace('__ALIASES__', JSON.stringify(aliases, null, 4));
+  const loader = LIVE_LOADER.replace('__API_BASE__', JSON.stringify(config.publicApiUrl));
   const outPath = path.join(config.frontendAssetsDir, 'products-data.js');
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, header + '\n' + helpers, 'utf8');
+  fs.writeFileSync(outPath, header + '\n' + helpers + loader, 'utf8');
 
   const version = Date.now().toString(36);
   const htmlUpdated = bustProductsDataCache(version);
@@ -186,6 +215,7 @@ function mirrorUploadToFrontend(subdir, filename) {
 }
 
 module.exports = {
+  toFrontendProduct,
   syncFrontendProducts,
   mirrorUploadToFrontend
 };

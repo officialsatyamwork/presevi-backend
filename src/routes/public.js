@@ -1,6 +1,7 @@
 const express = require('express');
 const { getProducts, getSettings } = require('../utils/store');
 const { createEnquiry } = require('../utils/enquiries');
+const { toFrontendProduct } = require('../utils/syncFrontend');
 
 const router = express.Router();
 
@@ -29,19 +30,7 @@ router.get('/products', (req, res) => {
   // Shape compatible with window.PRESEVI_PRODUCTS map
   const map = {};
   list.forEach((p) => {
-    map[p.id] = {
-      name: p.name,
-      category: p.category,
-      categories: p.categories,
-      family: p.family,
-      image: p.image,
-      images: p.images,
-      about: p.about,
-      features: p.features,
-      pdf: p.pdf,
-      models: p.models,
-      fig: p.fig
-    };
+    map[p.id] = toFrontendProduct(p);
   });
 
   res.json({

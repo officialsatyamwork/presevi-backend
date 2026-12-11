@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('../config');
-const { saveProducts, saveEnquiries, saveSettings, getEnquiries } = require('./store');
+const { initStore, saveProducts, saveEnquiries, saveSettings, getEnquiries } = require('./store');
 
 const dataFile = path.join(config.frontendAssetsDir, 'products-data.js');
 if (!fs.existsSync(dataFile)) {
@@ -14,6 +14,7 @@ if (!fs.existsSync(dataFile)) {
 }
 
 global.window = {};
+global.location = { hostname: 'localhost' };
 eval(fs.readFileSync(dataFile, 'utf8'));
 
 const products = window.PRESEVI_PRODUCTS || {};
@@ -37,15 +38,22 @@ const list = Object.entries(products).map(([id, p], index) => ({
   updatedAt: new Date().toISOString()
 }));
 
-saveProducts({ products: list, aliases });
+(async () => {
+  await initStore();
+  await saveProducts({ products: list, aliases });
 
-const existing = getEnquiries();
-if (!existing.enquiries) saveEnquiries({ enquiries: [] });
+  const existing = getEnquiries();
+  if (!existing.enquiries) await saveEnquiries({ enquiries: [] });
 
-saveSettings({
-  siteName: 'Presevi Industries',
-  enquiryEmail: 'marketing@presevi.in',
-  infoEmail: 'info@presevi.in'
+  await saveSettings({
+    siteName: 'Presevi Industries',
+    enquiryEmail: 'marketing@presevi.in',
+    infoEmail: 'info@presevi.in'
+  });
+
+  console.log(`Seeded ${list.length} products`);
+  process.exit(0);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
 });
-
-console.log(`Seeded ${list.length} products into backend/data/products.json`);
